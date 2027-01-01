@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Signs no longer show a faint rectangle in their middle in front of snow and other bright ground.
+
 ## 1.0.0
 
 The first version, as a beta: checked in a simulator of the game's interface in every language, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text, with the error message if there is one.

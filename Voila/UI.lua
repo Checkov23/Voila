@@ -191,7 +191,7 @@ local function shape(frame, name, corner, out, layer, sub)
 	local pieces = setmetatable({}, Shape)
 	for y = 1, 3 do
 		for x = 1, 3 do
-			if x ~= 2 or y ~= 2 or name == "round" then -- a line and a shadow have nothing in the middle
+			if x ~= 2 or y ~= 2 or name ~= "round-line" then -- a line has nothing in the middle
 				local piece = frame:CreateTexture(nil, layer, nil, sub)
 				piece:SetTexture(MEDIA .. name)
 				piece:SetTexCoord(at[x], at[x + 1], at[y], at[y + 1])

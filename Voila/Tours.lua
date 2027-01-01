@@ -394,7 +394,7 @@ Link:Handle("T", function(person, word, a, b, c, d)
 			if trip or word ~= "w" then V:Fire("TOLD", Point.STATES[word]:format(Link:Short(person.name))) end
 		elseif not mine.tour.key and not (person.gets == a and Link:Waits(person, "T")) then -- else it is still going out
 			person.gets = a
-			if not Link:SendTable(person, "T", compact(mine.tour)) then V:Print(L["This tour is too long to send. Pass it on as a text."]) end
+			if not Link:SendTable(person, "T", compact(mine.tour)) then V:Print(L["This tour is too long to send. Pass it on as text."]) end
 		end
 	elseif word == ">" and person == Link.partner then
 		local at, count = whole(a), whole(b)
