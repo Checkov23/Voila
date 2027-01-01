@@ -19,9 +19,20 @@ _Preview image, not an in-game screenshot: the addon's own windows over a scene 
 - **Words in everybody's own language:** turn the mouse wheel while you point and pick a phrase, "Press this" or "Don't sell this!". You read it in English, your friend in Korean. Or write your own words.
 - **You see what becomes of it:** seen, on the way, done, or not there. Your friend answers with a click or two.
 - **Look at your friend's bars and bags,** if they let you. Click something there, and it lights up on their screen.
-- **Tours:** 14 short ones for beginners are built in. Record your own by pointing, play them, send them to a friend or pass them on as a text.
+- **Tours:** 14 short ones for beginners are built in. Record your own by pointing, play them, send them to a friend or pass them on as text.
 - **Notes that stick:** leave a note on a spell, an item or a button, and it is there whenever you see it again. One for a friend waits until you are both online, or, if they are not on your friends list, until the two of you connect.
 - **In a group:** show it to everybody at once.
+
+<p>
+<img src="docs/pictures/friend.jpg" width="49%" alt="Ben's whole screen: the button of the spellbook glows, a hand points at it, and the sign above it says Click here">
+<img src="docs/pictures/way.jpg" width="49%" alt="Left: a closed bag glows, with the words Open this first. Right: the bags are open, and the item itself glows">
+<img src="docs/pictures/mirror.jpg" width="49%" alt="Left: the window with Ben's bars and the list of phrases. Right: Blink glows on Ben's bar, with the words Save this for emergencies">
+<img src="docs/pictures/languages.jpg" width="49%" alt="The same sign in nine languages">
+<img src="docs/pictures/tours.jpg" width="49%" alt="Left: the list of tours. Right: the first step of a tour shows the button of the character window">
+<img src="docs/pictures/notes.jpg" width="49%" alt="Left: a note from Anna on Fireball. Right: the question whether Cleo Winter may show you something">
+</p>
+
+_Preview images as well._
 
 ## Getting started
 
