@@ -33,7 +33,7 @@ end
 
 local KEEPS = { "TextColor", "ShadowColor", "ShadowOffset", "Spacing", "JustifyH" } -- what a new font would take along
 
-local function change()
+local function change(probe)
 	local made = {}
 	for size, own in pairs(OWN) do
 		local members = {}
@@ -45,6 +45,8 @@ local function change()
 		end
 		made[size] = V.Try(CreateFontFamily, "VoilaFont" .. size, members)
 		if not made[size] then return end
+		probe:SetFontObject(made[size])
+		if probe:GetStringWidth() <= 0 then return end -- one that draws nothing would take every word away
 	end
 	family = made
 	for text, size in pairs(written) do -- what is there already changes over
@@ -79,7 +81,7 @@ V:On("LOADED", function()
 				return
 			end
 		end
-		change()
+		change(probes[1])
 	end
 	ask()
 end)

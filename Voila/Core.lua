@@ -159,6 +159,7 @@ local SHAPE = {           -- tables of the saved settings
 	toursDone = {},       -- [key] = true
 	notes = {},
 	history = {},
+	keyless = {},         -- [own character] = true: has no key, and the sign has asked for one
 }
 
 local function fill(db, defaults)

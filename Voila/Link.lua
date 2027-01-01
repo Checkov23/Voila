@@ -168,6 +168,23 @@ local function gameOf(person) -- the number of their game on Battle.net: another
 	return person.game
 end
 
+-- A trial account, or one without game time, gets addon messages, but the game sends none of its own. Of those over Battle.net
+-- it does not say so. Returns the words for it, or nil.
+function Link:Trial(person)
+	return not (person and person.good == BN) and V.Try(GameLimitedMode_IsActive) == true and L["Your trial account can only receive, not send"] or nil
+end
+
+-- What to say where nothing comes back.
+local SILENT = {
+	partner = L["No answer yet: offline, no Voilà, or a trial account"],
+	pointer = L["No answer from %s yet: still being asked, no Voilà, or a trial account."],
+	group = L["Nobody in the group has answered: no Voilà, or trial accounts."],
+	both = L["No answer from %s. Both of you need Voilà and an account with game time for this."],
+}
+function Link:Silent(what, person)
+	return self:Trial(person) or SILENT[what]:format(person and self:Short(person.name))
+end
+
 -- The ways that have not failed lately: the sure one first, then the likeliest.
 local function ways(person)
 	local list = {}
@@ -316,6 +333,7 @@ local function unreachable(person, why, quiet)
 		end
 	end
 	person.failed, person.here = why, false
+	if why == "error" and Link:Trial(person) then person.silent = true end -- nothing of ours gets there, so there is no answer to wait for
 	V:Fire("PERSON", person)
 	if why == "offline" and not quiet then V:Fire("OFFLINE", person) end
 end
@@ -368,8 +386,9 @@ function pump(line)
 			local result = hand(line.prefix, person, way, entry.text)
 			if result == LOCKED then
 				for _, other in ipairs(line.list) do
-					if other.stale and other.waits ~= nil then
-						other.stale = nil
+					if other.stale and other.waits ~= nil and not other.held then
+						-- a boss fight is over by then; what was shown longer ago, in a dungeon that is closed as a whole, means nothing any more
+						other.held, other.stale = true, other.letter == "P" and t + 600 or nil
 						if other.waits then V:Fire("LOCKED") end
 					end
 				end
@@ -796,8 +815,10 @@ end)
 
 V:On("LOGIN", function()
 	if not (C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix) then return end
-	V.Try(C_ChatInfo.RegisterAddonMessagePrefix, PREFIX)
-	V.Try(C_ChatInfo.RegisterAddonMessagePrefix, BULK)
+	for _, prefix in ipairs({ PREFIX, BULK }) do
+		local result = V.Try(C_ChatInfo.RegisterAddonMessagePrefix, prefix)
+		if type(result) == "number" and result > 1 then V:Print("RegisterAddonMessagePrefix %s: %d", prefix, result) end -- refused: nothing would ever arrive here
+	end
 end)
 
 function Link:Greet(person)

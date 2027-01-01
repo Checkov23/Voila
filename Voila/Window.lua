@@ -82,9 +82,12 @@ local function standing(entry)
 	local person, partner = Link.people[entry.name], Link.partner
 	if entry.partner then return L["Everyone with Voilà sees what you point at"], "dim" end
 	if person and person == partner then
-		if person.here then return L["Connected. Point at something!"], "good" end
+		if person.here then
+			local trial = Link:Trial(person)
+			return trial or L["Connected. Point at something!"], trial and "warn" or "good"
+		end
 		if person.failed == "offline" then return L["Not online"], "bad" end
-		if person.silent then return L["No answer yet. Voilà has to be installed there too"], "warn" end
+		if person.silent then return Link:Silent("partner", person), "warn" end
 		return L["Waiting for a sign of life …"], "dim"
 	end
 	local kept = V.db.people[entry.name] or {}
@@ -576,6 +579,7 @@ function Window:Open(page)
 	if not window then build() end
 	if page and pages[page] then current, editing = page, nil end
 	V.db.greeted = true
+	if not V.Keys:Current() then V.db.keyless[Link:UnitName("player") or ""] = true end
 	if window:IsShown() then self:Refresh() else window:Show() end
 	window:Raise()
 	V:Fire("GREETED")

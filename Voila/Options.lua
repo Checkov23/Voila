@@ -27,10 +27,14 @@ end
 function Keys:Set(key)
 	if not key then return end
 	if InCombatLockdown() then return V:Print(L["Not possible in combat. Try again afterwards."]) end
-	for _, old in ipairs({ GetBindingKey(ACTION) }) do SetBinding(old, nil) end
+	local before = { GetBindingKey(ACTION) }
+	for _, old in ipairs(before) do SetBinding(old, nil) end
 	if SetBinding(key, ACTION) then
 		SaveBindings(GetCurrentBindingSet())
 		V:Print(L["Hold %s, move the mouse onto something and let go."], GetBindingText(key))
+	else -- the game does not want that one: the old one stays, and the question with it
+		for _, old in ipairs(before) do SetBinding(old, ACTION) end
+		C_Timer.After(0, function() Keys:Choose() end)
 	end
 	V:Fire("KEY")
 end
@@ -164,8 +168,9 @@ V:On("LOGIN", build)
 
 function Options:Open()
 	if InCombatLockdown() then return V:Print(L["Not possible in combat. Try again afterwards."]) end
-	V.Window:Hide()
-	if category then Settings.OpenToCategory(category:GetID()) end
+	if category then V.Try(Settings.OpenToCategory, category:GetID()) end
+	if SettingsPanel and SettingsPanel:IsShown() then return V.Window:Hide() end
+	V:Print("%s > %s > Voil\195\160", GAMEMENU_OPTIONS, ADDONS) -- it did not open: the way there by hand
 end
 
 V:On("SETTING", function(key)

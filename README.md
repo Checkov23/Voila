@@ -10,7 +10,7 @@ _Preview image, not an in-game screenshot: the addon's own windows over a scene 
 
 **Both of you need the addon.** It is made for World of Warcraft: Forever.
 
-**This is the first version.** It has been checked in a simulator of the game's interface, in every language and with up to five players at once, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text [here](https://github.com/Checkov23/Voila/issues), with the error message if there is one.
+**Voilà is new.** It has been checked in a simulator of the game's interface, in every language and with up to five players at once, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text [here](https://github.com/Checkov23/Voila/issues), with the error message if there is one.
 
 ## What it does
 
@@ -38,7 +38,7 @@ _Preview images as well._
 
 1. Install Voilà, both of you. By hand: take the ZIP from [the releases](https://github.com/Checkov23/Voila/releases), unpack it into `World of Warcraft\_forever_\Interface\AddOns` and restart the game.
 2. Open the window with the button at the minimap or `/voila`, and choose the key you want to point with.
-3. Hold the key, move the mouse onto something, turn the wheel for other words, let go. Voilà asks who it is for.
+3. Hold the key, move the mouse onto something, turn the wheel for other words, let go. Voilà asks who it is for. If you'd rather not hold the key, tap it, move the mouse and click.
 4. Your friend is asked whether you may show them things. If they choose "Always", the question does not come back. That is all.
 
 Nobody there right now? "Try it alone" in the window shows how it looks on the other side.
@@ -62,13 +62,15 @@ Nobody there right now? "Try it alone" in the window shows how it looks on the o
 
 **What does my friend see when I let them look?** Your bars with their keys, your bags, gear, spellbook, talents and quests. No gold, no names of other players, no chat, no mail. As long as they look, a sign at the top of your screen says so. Click it, and the first entry in the menu ends it.
 
-**What happens in a fight?** Things light up in combat as well; in the options you can let them wait until the fight is over. In boss fights, and perhaps in some other places, the game holds back all messages between addons. Voilà tells you, and what you pointed at last goes out afterwards.
+**What happens in a fight?** Things light up in combat as well; in the options you can let them wait until the fight is over. In boss fights, and perhaps in some other places, the game holds back all messages between addons. Voilà tells you, and what you pointed at last goes out afterwards, unless that takes longer than ten minutes.
+
+**What about trial accounts?** On a trial account, or once the game time has run out, addons can receive messages but not send any. So what you point at lights up for a friend who is still trying out the game. They just can't answer, point back or let you look at their bars and bags. Voilà usually tells them so when they try, and names it as a possible reason when you get no answer.
 
 **Does it work with other addons for bars and bags?** Spells and items are also found on the bars of Bartender4, Dominos and ElvUI, no matter which of them each of you uses. In the window of a bag addon an item lights up once your friend's mouse is on it. Other buttons of an addon can be shown if both of you have it.
 
 **Which languages?** English, German, French, Spanish, Portuguese, Russian, Korean and Chinese (simplified and traditional). Italian is included too, for the day the game gets it. If a phrase sounds odd in yours, please tell me.
 
-**With a controller?** Voilà brings windows and menus of its own, so it works in the controller mode as well. For pointing you still need the mouse.
+**With a controller?** Voilà brings windows and menus of its own, so it works in controller mode as well. For pointing you still need the mouse.
 
 **Something lights up in the wrong place?** Point at it again, type `/voila report` and [open an issue](https://github.com/Checkov23/Voila/issues) with the text. There are no player names in it.
 

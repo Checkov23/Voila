@@ -126,7 +126,7 @@ function Inbox:Answer(pointer, where)
 		if Link:Gone(person) then return true end
 		pointer.answered = true
 		Link:Sure(person, function()
-			if person.failed ~= "offline" then V:Fire("TOLD", L["No answer from %s. Both of you need Voilà for this."]:format(Link:Short(person.name))) end
+			if person.failed ~= "offline" then V:Fire("TOLD", Link:Silent("both", person)) end
 		end, "E", pointer.id, reply)
 		local mark = pointer.job and (settled or Phrases:IsQuestion(pointer.phrase)) and Glow:Get(person.name)
 		if mark and mark.job == pointer.job then mark:Finish() end
@@ -307,7 +307,7 @@ function Inbox:Hello(person)
 			allow(person, always)
 			if not Link.partner then Link:SetPartner(person, true) end
 			Link:Greet(person)
-			if Link.partner == person then V:Fire("TOLD", L["Connected. Point at something!"]) end
+			if Link.partner == person then V:Fire("TOLD", Link:Trial(person) or L["Connected. Point at something!"]) end
 		end })
 end
 

@@ -314,14 +314,15 @@ function Tours:Share(tour, to)
 	local mine, trip, number = offered[key] or { to = {} }, {}, Link:Number()
 	offered[key], mine.tour, mine.to[to] = mine, tour, trip
 	if to == Link.GROUP then
+		if Link:Trial() then return V:Fire("TOLD", Link:Trial()) end
 		Link:SendGroup("T", "?", key, #tour.steps, tour.title, number)
 	else
 		Link:Insist(to, function() return trip.heard or mine.to[to] ~= trip end, function()
-			if to.failed ~= "offline" then V:Fire("TOLD", L["No answer from %s. Both of you need Voilà for this."]:format(Link:Short(to.name))) end
+			if to.failed ~= "offline" then V:Fire("TOLD", Link:Silent("both", to)) end
 		end, "T", "?", key, #tour.steps, tour.title, number)
 		if to.failed or to.missed then return end -- nobody there: that is said already, or it takes another try to tell
 	end
-	if Link:Locked() then return end -- it waits, and that is said already, too
+	if Link:Locked() or Link:Trial(to) then return end -- it waits, or will hardly get there: that is said, too
 	V:Fire("TOLD", L["Tour offered to %s"]:format(Link:Label(to)))
 end
 
@@ -341,7 +342,7 @@ local function fetch(person, mine)
 			if person.failed == "offline" then return end
 			if tries == 4 then
 				return V:Fire("TOLD", box and L["This is not a tour, or a piece is missing."]
-					or L["No answer from %s. Both of you need Voilà for this."]:format(Link:Short(person.name)))
+					or Link:Silent("both", person))
 			end
 			tries = tries + 1
 			Link:Send(person, "T", "1", mine.key)

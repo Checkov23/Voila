@@ -49,7 +49,8 @@ local function build()
 	pill:SetScript("OnMouseUp", function(self, mouse)
 		if self.dragged then self.dragged = nil return end
 		UI.HideTooltip()
-		if mouse == "RightButton" or self.greets then return V.Window:Toggle() end
+		if self.greets then return V.Window:Open("friends") end -- the key is chosen there
+		if mouse == "RightButton" then return V.Window:Toggle() end
 		Badge.Menu(self)
 	end)
 	pill:HookScript("OnDragStart", function(self) self.dragged = true end)
@@ -57,7 +58,7 @@ local function build()
 	UI.Tip(pill, "Voil\195\160", function()
 		local lines = V.Mirror:Watchers()
 		for i, name in ipairs(lines) do lines[i] = L["%s sees your bars and bags"]:format(name) end
-		lines[#lines + 1] = pill.greets and L["Click here to start"] or L["Click: menu. Right-click: window. Drag: move."]
+		lines[#lines + 1] = pill.greets or L["Click: menu. Right-click: window. Drag: move."]
 		return table.concat(lines, "\n")
 	end)
 	UI.RestorePlace(pill, "badge", "TOP", "TOP", 0, -24)
@@ -65,24 +66,32 @@ end
 
 local HELD = L["The game holds back addon messages here right now. Yours goes out afterwards."]
 
+-- Without a key nothing would happen and nobody would know why: the game can lose it, and another character may have keys of its
+-- own. Then the sign asks for one, until the window has been open there.
+local loaded -- the keys may come later than the rest
+local function lacking()
+	return loaded and not V.Keys:Current() and not V.db.keyless[Link:UnitName("player") or ""]
+end
+
 local function update()
 	if message and GetTime() >= till then message = nil end
-	local partner, watchers, greets = Link.partner, V.Mirror:Watchers(), not V.db.greeted
+	local partner, watchers = Link.partner, V.Mirror:Watchers()
+	local greets = not partner and not watchers[1] and (not V.db.greeted and L["Click here to start"] or lacking() and L["Choose the key"])
 	if not (greets or watchers[1] or V.db.badge and (partner or message)) then -- that somebody looks always shows
 		if pill then pill:Hide() end
 		return
 	end
 	if not pill then build() end
 	local name, icon, info, tint
-	pill.greets = greets and not partner and not watchers[1]
+	pill.greets = greets
 	if partner then
 		name, icon = Link:Label(partner), partner == Link.GROUP and "people" or partner.here and "link" or "clock"
 		if not partner.here then
-			info = partner.failed == "offline" and L["Not online"] or partner.silent and L["No answer yet. Voilà has to be installed there too"]
+			info = partner.failed == "offline" and L["Not online"] or partner.silent and Link:Silent("partner", partner)
 				or Link:Locked() and HELD or L["Waiting for a sign of life …"]
 		end
-	elseif pill.greets then
-		name, icon, info = L["Voilà is ready"], "hand", L["Click here to start"]
+	elseif greets then
+		name, icon, info = V.db.greeted and "Voil\195\160" or L["Voilà is ready"], "hand", greets
 	else
 		name, icon = "Voil\195\160", "hand"
 	end
@@ -115,13 +124,21 @@ end
 for _, signal in ipairs({ "PARTNER", "PERSON", "WATCHED", "GREETED", "LOGIN", "FONTS" }) do V:On(signal, update) end
 V:On("SETTING", function(key) if key == "badge" then update() end end)
 
+local function keys()
+	if V.Keys:Current() then V.db.keyless[Link:UnitName("player") or ""] = nil end -- if that one gets lost, it is asked again
+	update()
+end
+V:On("KEY", keys)
+V:On("LOGIN", function() C_Timer.After(10, function() loaded = true keys() end) end)
+V:OnEvent("UPDATE_BINDINGS", function() if loaded then V:Soon("keys", 0.5, keys) end end) -- chosen or taken away in the game's own list
+
 local TINT = { d = "good", l = "good", n = "warn", u = "warn", r = "bad", o = "dim", x = "dim" }
 local QUIET = { v = true, g = true, x = true, o = true } -- too little to say it in the chat
 
 V:On("STATE", function(pointer, person, letter)
 	if not V.db.badge and QUIET[letter] then return end
-	local text = letter and Point.STATES[letter] or L["No answer from %s yet: still being asked, or without Voilà."]
-	Badge:Tell(text:format(Link:Short(person.name)), letter and TINT[letter] or not letter and "warn" or nil)
+	local text = letter and Point.STATES[letter]:format(Link:Short(person.name)) or Link:Silent("pointer", person)
+	Badge:Tell(text, letter and TINT[letter] or not letter and "warn" or nil)
 end)
 V:On("ANSWER", function(person, text) Badge:Tell(L["%s: “%s”"]:format(Link:Short(person.name), text), "bright", 14) end)
 V:On("TOLD", function(text, seconds) Badge:Tell(text, nil, seconds) end)

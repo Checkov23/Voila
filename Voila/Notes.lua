@@ -108,7 +108,8 @@ local function send(note)
 	Link:Insist(person, function() return trip.heard or trip.gone end, function()
 		trip.gone = true
 		if person.failed == "offline" then try.at = -AGAIN end -- the next time they are here it goes at once
-		if try.count == 1 then waits(person) end
+		if try.count > 1 then return end
+		if person.failed == "offline" then waits(person) else V:Fire("TOLD", Link:Silent("both", person)) end
 	end, "N", note.place, V.Cut(note.text, 240 - #note.place), note.number) -- 255 bytes are all a message holds
 end
 

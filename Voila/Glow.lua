@@ -166,6 +166,9 @@ local function build()
 
 	for name, fn in pairs(Mark) do m[name] = fn end
 	m:SetScript("OnUpdate", m.Tick)
+	-- The press counts, and where it lands: a tap on a touchpad can be over before the next picture, and what it closes is gone by then.
+	m:SetScript("OnEvent", function(self) self.struck = self.struck or self:Over() end)
+	m:RegisterEvent("GLOBAL_MOUSE_DOWN")
 	return m
 end
 
@@ -187,8 +190,8 @@ end
 function Mark:Start(job)
 	self.job = job
 	self.age, self.left, self.since, self.sweep, self.rest, self.leaving, self.good = 0, 0, 0, 0, 0, nil, nil
-	self.region, self.final, self.step, self.state, self.l, self.down, self.pushed, self.side = nil, nil, nil, nil, nil, true, nil, nil
-	self.hit, self.low = nil, nil
+	self.region, self.final, self.step, self.state, self.l, self.pushed, self.side = nil, nil, nil, nil, nil, nil, nil
+	self.hit, self.low, self.struck = nil, nil, nil
 	order = order + 1
 	self.began, self.boxLeft = order, nil
 	self:SetAlpha(1)
@@ -282,6 +285,7 @@ function Mark:Look()
 	local job = self.job
 	local region, step, state = job.look()
 	if self.job ~= job then return end -- a step of a tour can lead straight to the next one
+	if self.hit and state ~= true and state ~= "done" then region, step = nil, nil end -- clicked already: nothing leads back there
 	local l, b, w, h
 	if region then l, b, w, h = Glow.Rect(region) end
 	if not l then region = nil end
@@ -291,9 +295,9 @@ function Mark:Look()
 		self.step = step
 		self:Write()
 		self.sweep, self.left = 0, 0
-		self.down, self.pushed = true, nil -- a button held since the last step does not count for this one
+		self.pushed = nil -- what happened in the last step does not count for this one
 	end
-	local now = self.final and "seen" or state == "missing" and "missing" or "guided"
+	local now = (self.final or self.hit) and "seen" or state == "missing" and "missing" or "guided"
 	if now ~= self.state then
 		self.state = now
 		self:Tell(now)
@@ -370,33 +374,39 @@ local function piece(frame)
 	return found
 end
 
--- Does another piece of the addon lie over the place under the mouse? Then a click is meant for that.
+-- Does another piece of the addon lie over the place under the mouse? Then a click is meant for that. While the pointer stays
+-- up every click is, even where the game does not say so (Point.lua, catch).
 local function covered(region)
+	if V.Point:Stays() then return true end
 	local top = piece((V.Try(GetMouseFoci) or {})[1])
 	return top ~= nil and top ~= piece(region)
 end
 
+function Mark:Over()
+	return V.Ask(self.region, "IsMouseOver") == true and not covered(self.region)
+end
+
 -- Whether the player has done it: a click on the place or its key, or the mouse resting on it where a look is enough.
 function Mark:Watch(elapsed)
-	if self.good or not (self.region or self.ready) then return end
-	local over = V.Ask(self.region, "IsMouseOver") == true and not covered(self.region)
-	local down = IsMouseButtonDown() == true
+	local clicked = self.struck
+	self.struck = nil
+	if self.good or not (self.region or self.ready or self.hit) then return end
 	local pushed = V.Ask(self.region, "GetButtonState") == "PUSHED"
-	local clicked = over and down and not self.down or pushed and self.pushed == false
-	self.down, self.pushed = down, pushed
+	clicked = clicked or pushed and self.pushed == false
+	self.pushed = pushed
 	if self.ready and self.age >= self.read then
 		self:Tell("done", "state")
 		self:Finish()
 		return
 	end
-	if not self.final then return end
-	self.hit = self.hit or clicked
-	if self.hit and not self.job.stay and (not self.job.seen or self.age >= self.read) then -- own words stay until they can have been read
+	if not (self.final or self.hit) then return end
+	self.hit = self.hit or clicked and not self.job.stay
+	if self.hit and (not self.job.seen or self.age >= self.read) then -- own words stay until they can have been read
 		self:Tell("done", "click")
 		self:Finish()
 		return
 	end
-	self.rest = over and self.rest + elapsed or 0
+	self.rest = self:Over() and self.rest + elapsed or 0
 	if self.job.seen and self.rest >= SETTLE and self.age >= self.read then
 		self:Tell("done", "look")
 		self:Finish()
@@ -411,7 +421,8 @@ function Mark:Tick(elapsed)
 		self:SetAlpha(math.min(1, self.leaving / 0.35))
 	else
 		self.since = self.since + elapsed
-		if self.since >= (self.final and LOOK or self.state == "missing" and LACK or SEEK) then
+		-- a click first: what it was on may be gone already
+		if not self.struck and self.since >= (self.final and LOOK or self.state == "missing" and LACK or SEEK) then
 			self.since = 0
 			self:Look()
 			if not self.job then return end

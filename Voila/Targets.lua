@@ -380,6 +380,7 @@ end
 Targets.Content, Targets.Held = content, held
 
 local last = {} -- [what] = the button it was found on: that one is asked first the next time, a light looks ten times a second
+V:OnEvent("ACTIONBAR_SLOT_CHANGED", function() wipe(last) end) -- there may be a better one now
 
 -- The first button that shows on any bar and suits fn.
 local function buttonWith(what, fn)
@@ -416,7 +417,8 @@ local function onHiddenBar(fits)
 	local words
 	local now = Try(C_ActionBar and C_ActionBar.GetActionBarPage)
 	for slot = 1, 180 do
-		if fits(held(slot)) then
+		local kind, what = held(slot)
+		if fits(kind, what, slot) then
 			local page = math.ceil(slot / 12)
 			if Try(C_ActionBar and C_ActionBar.GetBonusBarIndexForSlot, slot) or page == now and visible(_G.MainActionBar) then
 				words = words or L["On your bar in another stance or form."]
@@ -450,15 +452,23 @@ end
 
 local function spellOnBars(id)
 	local name, flyout = spellName(id), nil
-	-- the very rank that was meant; another one only where that one lies on no bar
-	local exact = Get(Try(C_ActionBar and C_ActionBar.FindSpellActionButtons, id), 1) ~= nil
-	local function fits(kind, what)
-		return kind == "spell" and (what == id or not exact and name ~= nil and spellName(what) == name)
+	local function this(kind, what) return kind == "spell" and what == id end
+	-- The very rank that was meant; another one, or what stands in for it, only where that one lies on no bar. The game names
+	-- the slots of a spell, but not whether macros are among them: so every button is asked as well, until another rank is known.
+	local slots, named, exact = Try(C_ActionBar and C_ActionBar.FindSpellActionButtons, id) or {}, false, false
+	local pad = visible(_G.GamepadMainActionBarFrame) -- with a controller the other bars do not show
+	for _, slot in ipairs(slots) do
+		if this(held(slot)) then named, exact = true, exact or slot <= 180 and not pad end
+	end
+	local button = (named or not last["s" .. id]) and buttonWith("x" .. id, function(button) return this(content(button)) end)
+	if button then return button, nil, true end
+	local function fits(kind, what, slot)
+		return this(kind, what) or not exact and (kind == "spell" and name ~= nil and spellName(what) == name or tContains(slots, slot))
 	end
 	local found = buttonWith("s" .. id, function(button)
 		local kind, what = content(button)
 		if kind == "flyout" and Try(C_Flyout and C_Flyout.FlyoutHasSpell, what, id) == true then flyout = flyout or button end
-		return fits(kind, what)
+		return fits(kind, what, Get(button, "action") or Get(button, "_state_action"))
 	end) or inPopup(id)
 	if found then return found, nil, true end
 	if flyout then return flyout, L["Open this first"] end
@@ -1914,13 +1924,12 @@ local function overlay(frame)
 	return false
 end
 
--- Third result: true where only the addon's own overlay was found, so it may be hiding what lies below. Fourth: a frame
--- nothing is known about.
+-- Third result: the lowest frame of the addon itself where nothing else was found. Fourth: a frame nothing is known about.
 function Targets:Under()
-	local other, own, shut = nil, false, false
+	local other, own, shut = nil, nil, false
 	for _, focus in ipairs(Try(GetMouseFoci) or {}) do
 		if overlay(focus) then
-			own = true
+			own = focus
 		elseif focus ~= WorldFrame and not allowed(focus) then
 			shut = true -- a window the game closes to addons
 		elseif focus ~= WorldFrame then

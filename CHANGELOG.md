@@ -1,8 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
-- Signs no longer show a faint rectangle in their middle in front of snow and other bright ground.
+Fixes for problems I found in my own tests. Voilà has still only been checked in a simulator of the game's interface, not in the running game.
+
+- If you tap the key instead of holding it, Voilà no longer gives up when it can't tell what is under the mouse.
+- A spell you point at is found more reliably when your friend has another rank of it on the bars, or when the game has replaced it with another spell.
+- A click on what lights up counts even if it was only a quick tap, or if it closed the window right away.
+- If the game has lost your key, or another character has none, the sign at the top asks for one. If the game refuses the key you pick, you keep the old one.
+- On a trial account, addons can receive messages but not send any. Voilà now usually tells trial players so, and names it as a possible reason when a friend doesn't answer.
+- Anything you point at while the game is holding back messages is dropped after ten minutes, so nothing lights up long after the moment has passed.
+- If the game doesn't open the options, Voilà tells you the way there.
+- Signs no longer show a faint rectangle in the middle when there is snow or other bright ground behind them.
 
 ## 1.0.0
 

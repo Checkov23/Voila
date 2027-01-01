@@ -175,6 +175,10 @@ local function stay(person)
 end
 
 local function start(person)
+	if Link:Trial(person) then
+		person.looked = true -- said once, not at each sign that they still look
+		return V:Fire("TOLD", Link:Trial(person))
+	end
 	watchers[person] = { sent = {}, ids = {} }
 	stay(person)
 	Link:Send(person, "M", "1")
@@ -538,7 +542,7 @@ end
 
 local WORDS = {
 	asking = L["Waiting until %s says yes …"], loading = L["Loading …"], refused = L["%s would rather not right now."],
-	silent = L["No answer from %s. Both of you need Voilà for this."], offline = L["Not online"], idle = Point.STATES.o, ended = L["%s has ended this view."], empty = L["Nothing here"],
+	offline = L["Not online"], idle = Point.STATES.o, ended = L["%s has ended this view."], empty = L["Nothing here"],
 }
 
 local function draw()
@@ -551,7 +555,7 @@ local function draw()
 	canvas:SetHeight(math.max(1, height))
 	scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll(), math.max(0, height - HEIGHT)))
 	local word = state or not list and "loading" or used == 0 and "empty" or nil
-	window.State:SetText(word and WORDS[word]:format(Link:Short(Mirror.person.name)) or "")
+	window.State:SetText(word and (word == "silent" and Link:Silent("both", Mirror.person) or WORDS[word]:format(Link:Short(Mirror.person.name))) or "")
 	window.Hint:SetText(not word and (section == "spells" and L["Orange edge: not on any action bar yet"] or L["Click something to show it"]) or "")
 	tabs:Choose(section)
 end
@@ -632,7 +636,7 @@ function Mirror:Open(person)
 	local function quiet() -- no sign of the other addon after a while, or no answer of the player
 		if self.person ~= person or data ~= mine or state ~= "asking" then return end
 		if Link:Locked() then heard = GetTime() end
-		if GetTime() - heard < (person.here and 45 or 12) then return C_Timer.After(3, quiet) end
+		if GetTime() - heard < (person.here and not Link:Trial(person) and 45 or 12) then return C_Timer.After(3, quiet) end
 		state = "silent"
 		draw()
 	end

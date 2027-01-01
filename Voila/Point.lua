@@ -72,23 +72,29 @@ end
 
 -- The overlay --------------------------------------------------------------------------------------
 
-local cover = 1  -- how the click catcher lets the mouse through to what lies below; the next way if one turns out not to
-local hidden = 0 -- so long nothing but the catcher was found under the mouse
+local passes = true -- how the catcher lets the mouse through to what lies below: it passes it on, or (false) it only takes the clicks
+local empty = 0     -- so long the mouse has been over nothing but the open world
 
-local function catch(on)
-	local catcher = layer.Catcher
-	catcher:SetShown(on and cover < 3)
-	if cover == 2 then catcher:SetMouseMotionEnabled(false) end
+-- The catcher takes the clicks while the pointer stays up, and the wheel where the overlay itself cannot have it.
+local function catch()
+	local catcher, stays = layer.Catcher, mode == "stay"
+	catcher:SetMouseClickEnabled(stays)
+	catcher:SetMouseMotionEnabled(passes or not stays)
+	catcher:SetShown(stays or not layer:IsMouseWheelEnabled())
 end
 
 local function look()
-	local found, frame, blocked, unknown = Targets:Under()
+	local found, frame, own, unknown = Targets:Under()
 	strange = unknown
-	hidden = mode == "stay" and blocked and hidden + LOOK or 0
-	if hidden > 0.5 and cover < 3 then
-		cover, hidden = cover + 1, 0
-		catch(true)
-		if cover == 3 then V:Print(L["Press the key again to show it."]) end
+	if own == layer then -- the game counts a frame that only wants the wheel as well, and that one holds the mouse back
+		layer:EnableMouseWheel(false)
+		catch()
+	end
+	-- Over the open world nobody can tell whether the catcher hides something: there its two ways take turns until one finds something.
+	empty = mode == "stay" and not unknown and (not found or found.own) and empty + LOOK or 0
+	if empty > 0.25 then
+		empty, passes = 0, not passes
+		catch()
 	end
 	local packed = found and Targets:Pack(found) or nil
 	region = frame
@@ -137,19 +143,14 @@ local function build()
 		self:Hide()
 	end)
 
-	local ok, catcher = pcall(CreateFrame, "Button", nil, layer, "InsecureMouseMotionPropagatorTemplate")
-	if not ok then
-		catcher = CreateFrame("Button", nil, layer)
-		cover = 2
-	end
+	local ok, catcher = pcall(CreateFrame, "Frame", nil, layer, "InsecureMouseMotionPropagatorTemplate")
+	if not ok then catcher = CreateFrame("Frame", nil, layer) end
 	catcher:SetAllPoints()
-	catcher:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	catcher:EnableMouseWheel(true)
 	catcher:SetScript("OnMouseWheel", function(_, delta) Point:Turn(-delta) end)
-	catcher:SetScript("OnClick", function(_, button)
-		if button == "RightButton" then Point:Cancel() else Point:Release() end
+	catcher:SetScript("OnMouseUp", function(_, button)
+		if button == "RightButton" then Point:Cancel() elseif button == "LeftButton" then Point:Release() end
 	end)
-	catcher:Hide()
 	layer.Catcher = catcher
 
 	layer.Light = Glow.Light(layer)
@@ -180,14 +181,16 @@ end
 
 -- The key ------------------------------------------------------------------------------------------
 
+function Point:Stays() return mode == "stay" end
+
 function Point:Start()
 	if not layer then build() end
 	mode, since = "hold", GetTime()
-	target, place, region, turned, group, hidden = nil, nil, nil, nil, nil, 0
+	target, place, region, turned, group, empty = nil, nil, nil, nil, nil, 0
 	wheel, index = {}, 1
 	layer.wait, layer.written = 0, nil
 	layer.Light:Color()
-	catch(false)
+	catch()
 	layer:Show()
 	tick(layer, 0)
 end
@@ -201,7 +204,7 @@ function Point:Key(down)
 	if mode ~= "hold" then return end
 	if GetTime() - since >= TAP or InCombatLockdown() then return self:Release() end
 	mode = "stay" -- in combat never: the clicks belong to the game then
-	catch(true)
+	catch()
 	write()
 end
 
@@ -357,13 +360,13 @@ local function transmit(pointer)
 	if person == Link.GROUP then
 		C_Timer.After(10, function()
 			if pointer == Point.last and not next(pointer.states) and not Link:Locked() then
-				V:Fire("TOLD", L["Nobody in the group has answered. Voilà has to be installed there too."])
+				V:Fire("TOLD", Link:Silent("group"))
 			end
 		end)
 		return Link:SendGroup("P", pointer.id, words, pointer.place, label)
 	end
 	Link:Insist(person, function() return pointer ~= Point.last or pointer.states[person.name] ~= nil end, function()
-		if person.failed == "offline" then return end
+		if person.failed == "offline" or Link:Locked() then return end
 		-- a guess: the friend may have no addon, or an account that can receive but not send
 		pointer.silent = true
 		V:Fire("STATE", pointer, person)
