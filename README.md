@@ -10,7 +10,7 @@ _Preview image, not an in-game screenshot: the addon's own windows over a scene 
 
 **Both of you need the addon.** It is made for World of Warcraft: Forever.
 
-**This is a beta.** It has been checked in a simulator of the game's interface, in every language and with up to five players at once, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text [here](https://github.com/Checkov23/Voila/issues), with the error message if there is one.
+**This is the first version.** It has been checked in a simulator of the game's interface, in every language and with up to five players at once, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text [here](https://github.com/Checkov23/Voila/issues), with the error message if there is one.
 
 ## What it does
 

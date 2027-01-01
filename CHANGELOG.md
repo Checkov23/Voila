@@ -6,7 +6,7 @@
 
 ## 1.0.0
 
-The first version, as a beta: checked in a simulator of the game's interface in every language, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text, with the error message if there is one.
+The first version. It has been checked in a simulator of the game's interface in every language, but not in the running game yet. If something doesn't work for you, type `/voila report` and post the text, with the error message if there is one.
 
 - Hold a key, point at a spell, an item, a button or a place on the map, let go: the same thing lights up on your friend's screen, step by step if the window is still closed there.
 - More than 60 ready phrases that everybody reads in the language of their own game, plus your own words and quick answers.
