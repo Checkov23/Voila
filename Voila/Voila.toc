@@ -1,0 +1,58 @@
+## Interface: 16001, 16002
+## Title: Voilà
+## Notes: Point at a spell, an item or a button on your screen, and the same place lights up on your friend's screen. With ready phrases in everybody's own language, notes, tours for beginners and a look at your friend's bars and bags.
+## Notes-deDE: Zeig auf deinem Bildschirm auf einen Zauber, einen Gegenstand oder einen Knopf, und dieselbe Stelle leuchtet bei deinem Gegenüber auf. Mit fertigen Sätzen in der jeweils eigenen Sprache, Notizen, Touren für den Einstieg und einem Blick auf die Leisten und Taschen deines Gegenübers.
+## Notes-esES: Señala un hechizo, un objeto o un botón en tu pantalla y ese mismo lugar se iluminará en la pantalla de la otra persona. Con frases listas para usar en el idioma de cada uno, notas, guías para principiantes y la opción de ver las barras y bolsas de la otra persona.
+## Notes-esMX: Señala un hechizo, un objeto o un botón en tu pantalla y ese mismo lugar se iluminará en la pantalla de la otra persona. Con frases listas para usar en el idioma de cada uno, notas, guías para principiantes y la opción de ver las barras y bolsas de la otra persona.
+## Notes-frFR: Montrez un sort, un objet ou un bouton sur votre écran, et le même endroit s’illumine sur l’écran de votre partenaire. Avec des phrases toutes prêtes dans la langue de chacun, des notes, des guides pour débuter et la possibilité de voir les barres et les sacs de votre partenaire.
+## Notes-itIT: Indica un incantesimo, un oggetto o un pulsante sul tuo schermo e lo stesso punto si illumina su quello di chi gioca con te. Con frasi pronte nella lingua di ognuno, note, tour per chi inizia e la possibilità di guardare le barre e le sacche di chi gioca con te.
+## Notes-koKR: 내 화면에서 주문, 아이템, 버튼을 가리키면 친구 화면에서도 같은 곳이 빛납니다. 각자의 언어로 보이는 준비된 문구, 쪽지, 초보자용 가이드가 있고, 친구의 단축바와 가방도 볼 수 있습니다.
+## Notes-ptBR: Aponte para um feitiço, um item ou um botão na sua tela, e o mesmo lugar brilha na tela da outra pessoa. Com frases prontas no idioma de cada um, recados, guias para iniciantes e a opção de ver as barras e bolsas da outra pessoa.
+## Notes-ruRU: Укажите на заклинание, предмет или кнопку на своем экране, и то же самое место засветится на экране вашего друга. Готовые фразы на языке каждого игрока, записки, уроки для новичков и возможность посмотреть панели и сумки друга.
+## Notes-zhCN: 在你的屏幕上指向一个法术、物品或按钮，好友屏幕上的同一个地方就会亮起来。附带以各自语言显示的常用语、便签和新手教程，还能查看好友的动作条和背包。
+## Notes-zhTW: 在你的螢幕上指向一個法術、物品或按鈕，好友螢幕上的同一個地方就會亮起來。附有以各自語言顯示的短句、便條和新手導覽，還能看好友的快捷列和背包。
+## Author: Checkov23
+## X-Copyright: Copyright (c) 2026 Checkov23
+## X-License: GPL-3.0-or-later
+## Version: 1.0.0
+## Category: User Interface
+## Category-deDE: Benutzerinterface
+## Category-esES: Interfaz de usuario
+## Category-esMX: Interfaz de usuario
+## Category-frFR: Interface utilisateur
+## Category-itIT: Interfaccia utente
+## Category-koKR: 사용자 인터페이스
+## Category-ptBR: Interface do usuário
+## Category-ruRU: Интерфейс пользователя
+## Category-zhCN: 用户界面
+## Category-zhTW: 使用者介面
+## SavedVariables: VoilaDB
+## IconTexture: Interface\AddOns\Voila\media\icon
+## AddonCompartmentFunc: Voila_OnAddonCompartmentClick
+
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ptBR.lua
+Locales\itIT.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core.lua
+UI.lua
+Phrases.lua
+Glow.lua
+Link.lua
+Windows.lua
+Targets.lua
+Inbox.lua
+Point.lua
+Tours.lua
+TourData.lua
+Notes.lua
+Mirror.lua
+Window.lua
+Options.lua
+Badge.lua

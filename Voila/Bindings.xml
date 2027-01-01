@@ -1,0 +1,14 @@
+<Bindings>
+	<Binding name="VOILA_POINT" header="VOILA" category="ADDONS" runOnUp="true">
+		Voila.Point:Key(keystate == "down")
+	</Binding>
+	<Binding name="VOILA_WINDOW" category="ADDONS">
+		Voila.Window:Toggle()
+	</Binding>
+	<Binding name="VOILA_MIRROR" category="ADDONS">
+		Voila.commands.mirror()
+	</Binding>
+	<Binding name="VOILA_CLEAR" category="ADDONS">
+		Voila:Fire("CLEAR")
+	</Binding>
+</Bindings>
